@@ -1,6 +1,6 @@
 # Node Version Updates
 
-This file documents the workflow for bumping the upstream version of a blockchain node packaged in this repo. It applies to every AI agent (Claude, Codex, Amp) and to humans.
+This file documents the workflow for bumping the upstream version of a blockchain node packaged in this repo. It applies to every AI agent listed in [SKILLS.md](SKILLS.md) and to humans.
 
 Given a GitHub release URL like `https://github.com/bnb-chain/bsc/releases/tag/v1.7.3`, bump the matching `docker-<pkg>/build.toml`, inspect any chain-config drift, and open a PR. **Never merge** — stop at the PR URL (see [AGENTS.md](AGENTS.md) for the merge gate). (Exception: a session goal that explicitly authorizes autonomous merging constitutes the merge confirmation for its in-scope PRs.)
 
@@ -51,18 +51,28 @@ Take `tag`, strip the matched `tag_prefix` from the front, then strip a single l
 
 Read `<docker_dir>/build.toml`. If `[package].version` already equals the new version, STOP with "already at v<version>" — no changes, no branch, no commit.
 
-### 5. Update `build.toml`
+### 5. Update `build.toml` and `Dockerfile` ARG defaults
 
 Edit `<docker_dir>/build.toml`:
 - Set `[package].version = "<new-version>"`.
 - If the `[package].build` field **currently exists**, set `[package].build = "1"`. If it does not exist, do not add it.
 - If `<org>/<repo> == "ethereum/go-ethereum"` AND `[vars].git_commit` exists in `build.toml`: fetch `https://geth.ethereum.org/downloads`, regex the HTML for `geth-linux-amd64-<version>-([0-9a-f]{8})\.tar\.gz` where `<version>` is the resolved version, and update `[vars].git_commit` to the captured 8-char SHA. If the page fetch fails or the filename is not found, pause and ask the user to paste the 8-char commit SHA; use their response.
+- If the `Dockerfile` consumes a `[vars]` value in a `FROM` image tag (e.g. arbitrum's `nitro-node:v${ARBITRUM_VERSION}-${GIT_COMMIT}`): resolve the suffix from the upstream registry tag listing of that image and update `[vars]` to match. For arbitrum (`offchainlabs/nitro-node`) fetch `https://hub.docker.com/v2/repositories/offchainlabs/nitro-node/tags?name=v<version>-`. If no listed tag matches `v<version>-<suffix>`, STOP and ask the user. Never invent a `[vars]` value; every value must come from a verified upstream artifact.
 
 Do not touch any other fields in `build.toml`.
 
+Then sync `<docker_dir>/Dockerfile`: every `ARG <NAME>=<default>` must equal its `build.toml` source — the package-version ARG (e.g. `GETH_VERSION`) must equal the new `[package].version`, and each `[vars]` key maps to `ARG <UPPERCASED_KEY>` with the same value (e.g. `[vars].git_commit` → `ARG GIT_COMMIT`). `ARG TARGETARCH` stays bare (BuildKit-provided, no default). CI enforces this (`dockerfile_arg_defaults_match_build_toml` in `docker-build.rs`): a drifted default fails the build, so a version bump that touches only `build.toml` is incomplete.
+
 ### 6. Run sync-config.rs (if present)
 
-If `<docker_dir>/sync-config.rs` exists: run `./sync-config.rs` with the working directory set to `<docker_dir>`. Treat the script output as **upstream reference material**, not as automatically correct repo content. If the script exits non-zero, STOP — print its output and tell the user the working tree is in a partial state; do not commit.
+If `<docker_dir>/sync-config.rs` exists: run `./sync-config.rs` with the working directory set to `<docker_dir>`. Treat the script output as **upstream reference material**, not as automatically correct repo content.
+
+STOP if the script is broken, in any of these ways:
+- it exits non-zero;
+- an upstream file it fetches no longer exists (for example a renamed or removed config file or release asset);
+- the container image it reads is not published for the new version.
+
+When you STOP, print the script's output, tell the user the working tree is in a partial state, and do not commit. Do not invent a replacement source; repairing `sync-config.rs` is a separate change.
 
 If `sync-config.rs` does not exist: skip silently.
 
@@ -94,7 +104,7 @@ Run:
 ```bash
 git switch -c release/<package>-<version>
 git add <docker_dir>
-git commit -m "$(cat <<'EOF'
+git commit -s -m "$(cat <<'EOF'
 chore(<package>): bump to v<version>
 
 <release-url>
@@ -122,8 +132,8 @@ Print the PR URL. STOP. Do not merge — per [AGENTS.md](AGENTS.md), agents neve
 
 - The `[package].name` in `build.toml` matches the `package` field in the mapping entry. If it doesn't, the mapping is wrong — fix the mapping, not the build.toml.
 - Only reset `[package].build` to `"1"` if that field already existed in the file.
-- Do not edit `[vars]` for any repo other than `ethereum/go-ethereum`.
-- Do not invent URLs. Only fetch the exact URLs specified: the user-provided release URL and `https://geth.ethereum.org/downloads` for the Ethereum special case.
+- Edit `[vars]` only as step 5 prescribes: `[vars].git_commit` for `ethereum/go-ethereum`, and values that the `Dockerfile` consumes in a `FROM` image tag. Never edit `[vars]` otherwise.
+- Do not invent URLs. Only fetch the exact URLs specified: the user-provided release URL, `https://geth.ethereum.org/downloads` for the Ethereum special case, and the registry tag listing URL that step 5 gives for arbitrum when it requires re-deriving a `[vars]` image-tag suffix.
 - For nodes with `sync-config.rs`, consult `.node-updates/approved-config-overrides/<package>.toml` before deciding whether a config diff is already approved or needs human review.
 - Branch name is `release/<package>-<version>` where `<version>` has no leading `v`.
 - Commit subject includes the `v` prefix: `chore(<package>): bump to v<version>`.

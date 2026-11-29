@@ -14,3 +14,5 @@ Bump a packaged blockchain node to a new upstream release. The full workflow —
 - The release URL must match an entry in `.node-updates/mappings.toml`. If it does not, the workflow directs you to add one — do not guess the `docker_dir` or `package`.
 - For packages with `sync-config.rs`, consult `.node-updates/approved-config-overrides/<package>.toml` before treating a config diff as already approved. Do not accept unchecked local values as automatically approved.
 - `sync-config.rs` output is upstream reference material, not repo content to be applied blindly.
+- Keep the `Dockerfile` `ARG` defaults in sync with `build.toml`: `NODE_UPDATES.md` step 5; CI fails the PR otherwise.
+- A broken `sync-config.rs` is a STOP: `NODE_UPDATES.md` step 6.
