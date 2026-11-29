@@ -1,6 +1,6 @@
 [package]
 name = "arbitrum"
-version = "3.11.2"
+version = "3.12.4"
 build = "1"
 
 [docker]
@@ -8,4 +8,4 @@ repository = "chainargos/arbitrum"
 platforms = ["amd64", "arm64"]
 
 [vars]
-git_commit = "3599aca"
+git_commit = "960ca0a"
