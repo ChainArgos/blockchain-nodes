@@ -1,6 +1,6 @@
 # Node Version Updates
 
-This file documents the workflow for bumping the upstream version of a blockchain node packaged in this repo. It applies to every AI agent (Claude, Codex, Amp) and to humans.
+This file documents the workflow for bumping the upstream version of a blockchain node packaged in this repo. It applies to every AI agent listed in [SKILLS.md](SKILLS.md) and to humans.
 
 Given a GitHub release URL like `https://github.com/bnb-chain/bsc/releases/tag/v1.7.3`, bump the matching `docker-<pkg>/build.toml`, inspect any chain-config drift, and open a PR. **Never merge** — stop at the PR URL (see [AGENTS.md](AGENTS.md) for the merge gate). (Exception: a session goal that explicitly authorizes autonomous merging constitutes the merge confirmation for its in-scope PRs.)
 
@@ -57,7 +57,7 @@ Edit `<docker_dir>/build.toml`:
 - Set `[package].version = "<new-version>"`.
 - If the `[package].build` field **currently exists**, set `[package].build = "1"`. If it does not exist, do not add it.
 - If `<org>/<repo> == "ethereum/go-ethereum"` AND `[vars].git_commit` exists in `build.toml`: fetch `https://geth.ethereum.org/downloads`, regex the HTML for `geth-linux-amd64-<version>-([0-9a-f]{8})\.tar\.gz` where `<version>` is the resolved version, and update `[vars].git_commit` to the captured 8-char SHA. If the page fetch fails or the filename is not found, pause and ask the user to paste the 8-char commit SHA; use their response.
-- If the `Dockerfile` consumes a `[vars]` value in a `FROM` image tag (e.g. arbitrum's `nitro-node:v${ARBITRUM_VERSION}-${GIT_COMMIT}`): resolve the suffix from the verified upstream registry tag listing (e.g. Docker Hub `.../tags?name=v<version>-`) and update `[vars]` to match. Never invent a `[vars]` value; every value must come from a verified upstream artifact.
+- If the `Dockerfile` consumes a `[vars]` value in a `FROM` image tag (e.g. arbitrum's `nitro-node:v${ARBITRUM_VERSION}-${GIT_COMMIT}`): resolve the suffix from the upstream registry tag listing of that image and update `[vars]` to match. For arbitrum (`offchainlabs/nitro-node`) fetch `https://hub.docker.com/v2/repositories/offchainlabs/nitro-node/tags?name=v<version>-`. If no listed tag matches `v<version>-<suffix>`, STOP and ask the user. Never invent a `[vars]` value; every value must come from a verified upstream artifact.
 
 Do not touch any other fields in `build.toml`.
 
@@ -104,7 +104,7 @@ Run:
 ```bash
 git switch -c release/<package>-<version>
 git add <docker_dir>
-git commit -m "$(cat <<'EOF'
+git commit -s -m "$(cat <<'EOF'
 chore(<package>): bump to v<version>
 
 <release-url>
@@ -133,7 +133,7 @@ Print the PR URL. STOP. Do not merge — per [AGENTS.md](AGENTS.md), agents neve
 - The `[package].name` in `build.toml` matches the `package` field in the mapping entry. If it doesn't, the mapping is wrong — fix the mapping, not the build.toml.
 - Only reset `[package].build` to `"1"` if that field already existed in the file.
 - Edit `[vars]` only as step 5 prescribes: `[vars].git_commit` for `ethereum/go-ethereum`, and values that the `Dockerfile` consumes in a `FROM` image tag. Never edit `[vars]` otherwise.
-- Do not invent URLs. Only fetch the exact URLs specified: the user-provided release URL, `https://geth.ethereum.org/downloads` for the Ethereum special case, and the upstream registry tag listing of the image named in the `Dockerfile` `FROM` line when step 5 requires re-deriving a `[vars]` image-tag suffix.
+- Do not invent URLs. Only fetch the exact URLs specified: the user-provided release URL, `https://geth.ethereum.org/downloads` for the Ethereum special case, and the registry tag listing URL that step 5 gives for arbitrum when it requires re-deriving a `[vars]` image-tag suffix.
 - For nodes with `sync-config.rs`, consult `.node-updates/approved-config-overrides/<package>.toml` before deciding whether a config diff is already approved or needs human review.
 - Branch name is `release/<package>-<version>` where `<version>` has no leading `v`.
 - Commit subject includes the `v` prefix: `chore(<package>): bump to v<version>`.

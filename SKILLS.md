@@ -38,7 +38,7 @@ We keep the **real** skill under `.agents/skills/` — native for Codex, Antigra
 .claude/skills/<name>  ->  ../../.agents/skills/<name>  # symlink for Claude Code / Grok
 ```
 
-Claude Code [follows symlinked skill directories](https://docs.claude.com/en/docs/claude-code/skills) (confirmed). The symlink matters **only for Claude Code and Grok** (undocumented for Grok — see residual risk below); every other client reads the real dir natively. This direction is strictly safer than the reverse: it depends on symlink-following only for Claude (confirmed), never for Antigravity (community-reported to ignore symlinks) or Codex.
+Claude Code [follows symlinked skill directories](https://docs.claude.com/en/docs/claude-code/skills) (confirmed). The symlink matters **only for Claude Code and Grok**; every other client reads the real dir natively. Both depend on symlink-following: Claude's is confirmed, Grok's is undocumented (see residual risk below). The reverse direction (real dir under `.claude/skills/`, symlink under `.agents/skills/`) would put that dependency on Codex (which reads only `.agents/skills/`) and Antigravity (community-reported to ignore symlinks) instead. We accept one unconfirmed dependency (Grok) to keep the confirmed one (Claude) and avoid exposing Codex and Antigravity.
 
 ### Residual risk (honest unknowns)
 
