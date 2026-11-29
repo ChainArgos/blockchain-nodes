@@ -116,7 +116,6 @@ exec op-node \
   --p2p.listen.ip=0.0.0.0 \
   --p2p.listen.tcp="$p2p_listen_tcp" \
   --p2p.scoring=none \
-  --rollup.load-protocol-versions=true \
   --rpc.addr=0.0.0.0 \
   --syncmode=execution-layer \
   --verifier.l1-confs=4
