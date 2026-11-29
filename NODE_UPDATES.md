@@ -133,7 +133,7 @@ Print the PR URL. STOP. Do not merge — per [AGENTS.md](AGENTS.md), agents neve
 - The `[package].name` in `build.toml` matches the `package` field in the mapping entry. If it doesn't, the mapping is wrong — fix the mapping, not the build.toml.
 - Only reset `[package].build` to `"1"` if that field already existed in the file.
 - Edit `[vars]` only as step 5 prescribes: `[vars].git_commit` for `ethereum/go-ethereum`, and values that the `Dockerfile` consumes in a `FROM` image tag. Never edit `[vars]` otherwise.
-- Do not invent URLs. Only fetch the exact URLs specified: the user-provided release URL and `https://geth.ethereum.org/downloads` for the Ethereum special case.
+- Do not invent URLs. Only fetch the exact URLs specified: the user-provided release URL, `https://geth.ethereum.org/downloads` for the Ethereum special case, and the upstream registry tag listing of the image named in the `Dockerfile` `FROM` line when step 5 requires re-deriving a `[vars]` image-tag suffix.
 - For nodes with `sync-config.rs`, consult `.node-updates/approved-config-overrides/<package>.toml` before deciding whether a config diff is already approved or needs human review.
 - Branch name is `release/<package>-<version>` where `<version>` has no leading `v`.
 - Commit subject includes the `v` prefix: `chore(<package>): bump to v<version>`.
