@@ -64,7 +64,7 @@ fn main() -> Result<()> {
 
     let config = read_build_config(&current_dir)?;
     let version = &config.package.version;
-    let docker_image = format!("0xpolygon/heimdall-v2:{version}");
+    let docker_image = format!("ghcr.io/0xpolygon/heimdall-v2:v{version}");
 
     println!();
     println!("{}", "━".repeat(60).bright_black());
@@ -112,7 +112,7 @@ fn main() -> Result<()> {
         &[
             "docker", "run",
             "-v", &format!("{heimdall_home}:/heimdall-home:rw"),
-            "--entrypoint", "/usr/bin/heimdalld",
+            "--entrypoint", "/usr/local/bin/heimdalld",
             &docker_image,
             "init", "chainargos",
             "--home=/heimdall-home",
