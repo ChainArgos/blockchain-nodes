@@ -65,7 +65,14 @@ Then sync `<docker_dir>/Dockerfile`: every `ARG <NAME>=<default>` must equal its
 
 ### 6. Run sync-config.rs (if present)
 
-If `<docker_dir>/sync-config.rs` exists: run `./sync-config.rs` with the working directory set to `<docker_dir>`. Treat the script output as **upstream reference material**, not as automatically correct repo content. If the script exits non-zero, STOP — print its output and tell the user the working tree is in a partial state; do not commit.
+If `<docker_dir>/sync-config.rs` exists: run `./sync-config.rs` with the working directory set to `<docker_dir>`. Treat the script output as **upstream reference material**, not as automatically correct repo content.
+
+STOP if the script is broken, in any of these ways:
+- it exits non-zero;
+- an upstream file it fetches no longer exists (for example a renamed or removed config file or release asset);
+- the container image it reads is not published for the new version.
+
+When you STOP, print the script's output, tell the user the working tree is in a partial state, and do not commit. Do not invent a replacement source; repairing `sync-config.rs` is a separate change.
 
 If `sync-config.rs` does not exist: skip silently.
 
@@ -125,7 +132,7 @@ Print the PR URL. STOP. Do not merge — per [AGENTS.md](AGENTS.md), agents neve
 
 - The `[package].name` in `build.toml` matches the `package` field in the mapping entry. If it doesn't, the mapping is wrong — fix the mapping, not the build.toml.
 - Only reset `[package].build` to `"1"` if that field already existed in the file.
-- Do not edit `[vars]` for any repo other than `ethereum/go-ethereum`.
+- Edit `[vars]` only as step 5 prescribes: `[vars].git_commit` for `ethereum/go-ethereum`, and values that the `Dockerfile` consumes in a `FROM` image tag. Never edit `[vars]` otherwise.
 - Do not invent URLs. Only fetch the exact URLs specified: the user-provided release URL and `https://geth.ethereum.org/downloads` for the Ethereum special case.
 - For nodes with `sync-config.rs`, consult `.node-updates/approved-config-overrides/<package>.toml` before deciding whether a config diff is already approved or needs human review.
 - Branch name is `release/<package>-<version>` where `<version>` has no leading `v`.
