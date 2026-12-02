@@ -107,7 +107,7 @@ services:
       - ${BITCOIN_ROOT_DIR:-~}/bitcoin:/data
 
   bitcoin-core:
-    image: chainargos/bitcoin-core:31.1-1@sha256:a90bf09534dafc89516b107d73e9704d06b958305b885055f3c0db6890689deb
+    image: chainargos/bitcoin-core:32.1-1@sha256:df63f7e81da130d0a4c0f1883c3759ab90a74932155ba92da9126236b63a7c84
     container_name: bitcoin-core
     restart: unless-stopped
     stop_grace_period: 15m
@@ -229,7 +229,7 @@ services:
       - ${FETCHAI_ROOT_DIR:-~}/fetchai:/data
 
   ethereum-geth:
-    image: chainargos/geth:1.17.4-1@sha256:3da4d9fadffb9da53c1d68fceb21ebf693fd9929bf8b066ab3a36b6130ed2e39
+    image: chainargos/geth:1.17.10-1@sha256:81e518d2084406c25962d90be137ca558ce1a4aec4afb610ea6b5916c286eee6
     container_name: ethereum-geth
     restart: unless-stopped
     stop_grace_period: 15m
@@ -248,7 +248,7 @@ services:
       - ${ETHEREUM_ROOT_DIR:-~}/ethereum:/data
 
   ethereum-lighthouse:
-    image: chainargos/lighthouse:8.1.3-3@sha256:bb7a1f4627419c8e9ef6501bd6d116eb142e973f83d8204cc4e5f8e502cc4e21
+    image: chainargos/lighthouse:8.3.3-1@sha256:d018fb7ce08ecbcdd3adfa322cc53f525934ff58ec11df6d8869643cae281213
     container_name: ethereum-lighthouse
     restart: unless-stopped
     stop_grace_period: 15m
